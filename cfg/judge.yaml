@@ -1,0 +1,75 @@
+# ========================================
+# CRAFT Judge Configuration
+# For GRPO training reward computation (R_faith)
+# ========================================
+# API and Volcengine modes are optional alternatives.
+
+# Standalone local judge server settings used by src/judge/server.py.
+model: Qwen/Qwen3-30B-A3B
+port: 8000
+host: 0.0.0.0
+torch_dtype: bfloat16
+tensor_parallel_size: 4
+gpu_memory_utilization: 0.85
+max_model_len: 16384
+max_num_seqs: 128
+enable_prefix_caching: true
+
+# GRPO and faithfulness evaluation use --judge-mode first, then JUDGE_MODE,
+# then this setting. Profiles without a judge reward (including v5) skip it.
+# Training uses judge_model from the selected GRPO profile. Hosted evaluation
+# requires an explicit --judge-model. Use an ID supported by the chosen backend.
+mode: local  # 'api' | 'volcengine' | 'local'
+
+# ========================================
+# Volcengine (Ark) — DeepSeek-V3.2 / Doubao judge
+# ========================================
+# Key picked up from .env (VOLCENGINE=...) or env var VOLCENGINE.
+# Base URL: https://ark.cn-beijing.volces.com/api/v3
+# Optional endpoints:
+#   - doubao-seed-2-0-pro-260215   (flagship Doubao text)
+#   - deepseek-v3-2-251201         (DeepSeek V3.2 latest)
+#   - qwen3-32b-20250429           (Qwen3 32B)
+volcengine_model: deepseek-v3-2-251201
+volcengine_base: https://ark.cn-beijing.volces.com/api/v3
+
+# ========================================
+# Optional DashScope API mode
+# ========================================
+# No local GPU needed - uses cloud API
+# Set environment variables:
+#   QWEN_API_KEY or DASHSCOPE_API_KEY: Your API key
+#   QWEN_API_BASE: API endpoint (optional, defaults to DashScope)
+#
+# Get your API key from: https://dashscope.console.aliyun.com/
+#
+# Available models: qwen-max, qwen-plus, qwen-turbo
+api_model: qwen-max
+
+# ========================================
+# Local Mode Configuration
+# ========================================
+# Requires local vLLM server running on GPU
+# Start server: ./scripts/server/start_judge.sh
+#
+# The local client uses model and port from the server settings above.
+# Override the URL with --judge-url, LOCAL_JUDGE_URL or JUDGE_URL (in that order).
+cuda_visible_devices: "4,5,6,7"
+
+# ========================================
+# Common Settings
+# ========================================
+batch_reward_workers: 32  # Concurrent API calls for reward computation
+
+# ========================================
+# Usage Examples
+# ========================================
+# Optional API mode (choose an API-compatible judge_model in the training profile):
+#   export QWEN_API_KEY="sk-xxxxx"
+#   export JUDGE_MODE=api
+#   ./scripts/train/grpo.sh
+#
+# Local mode (default):
+#   export JUDGE_MODE=local
+#   ./scripts/server/start_judge.sh  # Start on GPUs 4-7
+#   ./scripts/train/grpo.sh          # Train on GPUs 0-3

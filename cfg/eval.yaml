@@ -1,0 +1,29 @@
+# ========================================
+# CRAFT Evaluation Configuration
+# ========================================
+
+# Select the sole served model automatically or specify its exact vLLM ID.
+model: null
+
+# Generate the fixed evaluation sample with scripts/preprocess/generate_eval_data.py.
+# A benchmark name resolves to data/test/<name>_1000_<template_version>.jsonl.
+# Alternatively, set val_dataset to a JSONL path for a different sample size.
+val_dataset: hotpotqa
+template_version: v1
+
+# vLLM connection. Server launch parameters are in cfg/server.yaml.
+# Override with env vars: VLLM_HOST, VLLM_PORT
+vllm_host: "http://localhost"
+vllm_port: 8002
+
+# Concurrency (override with env vars: MAX_WORKERS, BATCH_SIZE)
+max_workers: 32   # concurrent requests to vLLM server
+batch_size: 100   # samples per progress-reporting batch
+
+# Generation Parameters
+max_new_tokens: 512
+temperature: 0.0  # Greedy for evaluation
+top_p: 1.0
+
+# Stop tokens
+stop_words: ["<|im_end|>", "<|endoftext|>"]
